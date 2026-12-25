@@ -1,0 +1,99 @@
+@extends('layouts.app')
+
+@section('title', 'Rates')
+
+@section('content')
+<div class="container py-4">
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <!-- Header -->
+        <div class="card-header d-flex justify-content-between align-items-center text-white"
+             style="background: linear-gradient(90deg, #007bff, #17a2b8);">
+            <h4 class="mb-0 fw-bold">⚡ All Rates</h4>
+            <a href="{{ route('rates.create') }}" class="btn btn-light btn-sm fw-semibold shadow-sm">
+                ➕ Add New Rate
+            </a>
+        </div>
+
+        <!-- Body -->
+        <div class="card-body bg-light">
+            {{-- 📋 Rates Table --}}
+            @if($rates->count() > 0)
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle text-center bg-white rounded-3 shadow-sm">
+                        <thead style="background-color: #007bff; color: #fff;">
+                            <tr>
+                                <th>ID</th>
+                                <th>Zone</th>
+                                <th>Rate Per Unit</th>
+                                <th>Effective From</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($rates as $rate)
+                                <tr>
+                                    <td class="fw-semibold">{{ $rate->id }}</td>
+                                    <td>{{ $rate->zone }}</td>
+                                    <td class="fw-semibold text-primary">${{ number_format($rate->rate_per_unit, 2) }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($rate->effective_from)->format('Y-m-d') }}</td>
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a href="{{ route('rates.edit', $rate->id) }}" 
+                                               class="btn btn-warning btn-sm text-dark shadow-sm">
+                                                <i class="bi bi-pencil-square"></i> Edit
+                                            </a>
+                                            <form action="{{ route('rates.destroy', $rate->id) }}" method="POST" class="d-inline"
+                                                  onsubmit="return confirm('Are you sure?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-danger btn-sm shadow-sm">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="text-muted text-center fw-semibold my-4">No rates found. Add one using the button above.</p>
+            @endif
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+<!-- Custom Styling -->
+<style>
+    .table th, .table td {
+        vertical-align: middle !important;
+    }
+
+    .card {
+        border-radius: 1rem !important;
+    }
+
+    .btn {
+        transition: all 0.25s ease-in-out;
+    }
+
+    .btn:hover {
+        transform: scale(1.05);
+    }
+
+    .table thead th {
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f1f9ff !important;
+        transition: background-color 0.3s ease;
+    }
+</style>
+@endsection
